@@ -9,9 +9,17 @@ import java.util.UUID;
 public class CustomerController {
 
     private final Repository<Customer, UUID> repository;
+    private final CrmProperties crmProperties;
 
-    public CustomerController(Repository<Customer, UUID> repository) {
+    public CustomerController(Repository<Customer, UUID> repository,
+                              CrmProperties crmProperties) {
         this.repository = repository;
+        this.crmProperties = crmProperties;
+    }
+
+    @GetMapping("/welcome")
+    public String welcome() {
+        return crmProperties.welcomeMessage();
     }
 
     @GetMapping
