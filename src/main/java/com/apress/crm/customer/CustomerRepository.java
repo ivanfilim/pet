@@ -1,5 +1,7 @@
 package com.apress.crm.customer;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -9,10 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class CustomerRepository implements Repository<Customer, UUID> {
 
-    final Map<UUID, Customer> customers = new ConcurrentHashMap<>();
+    private static final Logger log = LoggerFactory.getLogger(CustomerRepository.class);
+
+    private final Map<UUID, Customer> customers = new ConcurrentHashMap<>();
 
     @Override
     public Customer save(Customer entity) {
+        log.debug("Saving customer: {}", entity.name());
         if (entity.id() == null) {
             entity = new Customer(entity.name(), entity.email(), entity.phone());
         }
