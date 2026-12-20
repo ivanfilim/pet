@@ -13,7 +13,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
 @DirtiesContext
-class CustomerApplicationTests {
+class CustomerIntegrationTests {
 
 	@Autowired
 	private RestTestClient restTestClient;
@@ -33,10 +33,12 @@ class CustomerApplicationTests {
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(customer)
 				.exchange()
-				.expectStatus().isOk()
+				.expectStatus().isCreated()
+				.expectHeader().exists("Location")
 				.expectBody(Customer.class)
 				.value(savedCustomer -> {
-					assertThat(savedCustomer.id()).isNotNull();
+                    assert savedCustomer != null;
+                    assertThat(savedCustomer.id()).isNotNull();
 					assertThat(savedCustomer.name()).isEqualTo(customer.name());
 				});
 

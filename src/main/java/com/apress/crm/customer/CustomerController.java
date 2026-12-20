@@ -1,5 +1,7 @@
 package com.apress.crm.customer;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -11,19 +13,23 @@ import java.net.URI;
 import java.util.Locale;
 import java.util.UUID;
 
+import static java.util.Objects.requireNonNull;
+
 @RestController
 @RequestMapping("/api/v1/customers")
 public class CustomerController {
 
-    private final MessageSource messageSource;
-    private final Repository<Customer, UUID> repository;
-    private final CrmProperties crmProperties;
+    private static final String DEFAULT_GREETING = "Hello, User! Welcome to our CRM";
 
-    public CustomerController(MessageSource messageSource,
+    @Nullable private final MessageSource messageSource;
+    @Nonnull private final Repository<Customer, UUID> repository;
+    @Nullable private final CrmProperties crmProperties;
+
+    public CustomerController(@Nullable MessageSource messageSource,
                               Repository<Customer, UUID> repository,
-                              CrmProperties crmProperties) {
+                              @Nullable CrmProperties crmProperties) {
         this.messageSource = messageSource;
-        this.repository = repository;
+        this.repository = requireNonNull(repository);
         this.crmProperties = crmProperties;
     }
 
@@ -71,13 +77,21 @@ public class CustomerController {
 
     @GetMapping("/greet/{name}")
     public String greet(@PathVariable String name) {
-        Locale locale = LocaleContextHolder.getLocale();
-        return messageSource.getMessage("welcome.message", new Object[] {name}, locale);
+        if (messageSource != null) {
+            Locale locale = LocaleContextHolder.getLocale();
+            return messageSource.getMessage("welcome.message", new Object[]{name}, locale);
+        } else {
+            return DEFAULT_GREETING;
+        }
     }
 
     @GetMapping("/welcome")
     public String welcome() {
-        return crmProperties.welcomeMessage();
+        if (crmProperties != null) {
+            return crmProperties.welcomeMessage();
+        } else {
+            return DEFAULT_GREETING;
+        }
     }
 
 }
