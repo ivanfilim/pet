@@ -20,6 +20,7 @@ public record Customer(
 
         @Pattern(regexp = "^\\+?[0-9. ()-]{7,25}$", message = "Invalid phone number")
         String phone) {
+
     public Customer(String name, String email, String phone) {
         this(UUID.randomUUID(), name, email, phone);
     }
