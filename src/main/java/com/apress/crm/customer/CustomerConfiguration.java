@@ -25,7 +25,7 @@ public class CustomerConfiguration {
     }
 
     @Bean
-    @Profile("!prod")
+//    @Profile("!prod")
     ApplicationListener<ApplicationReadyEvent> customerAppReady(Repository<Customer, UUID> customerRepository) {
         return _ -> {
             if (!customerRepository.findAll().iterator().hasNext()) {
