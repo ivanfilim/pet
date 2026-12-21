@@ -26,7 +26,7 @@ public class CustomerController {
     @Nullable private final CrmProperties crmProperties;
 
     public CustomerController(@Nullable MessageSource messageSource,
-                              Repository<Customer, UUID> repository,
+                              @Nonnull Repository<Customer, UUID> repository,
                               @Nullable CrmProperties crmProperties) {
         this.messageSource = messageSource;
         this.repository = requireNonNull(repository);
