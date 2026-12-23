@@ -5,8 +5,7 @@ import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomize
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import tools.jackson.databind.SerializationFeature;
 
 import java.util.UUID;
@@ -15,8 +14,8 @@ import java.util.UUID;
 public class CustomerConfiguration {
 
     @Bean
-    public CustomerRepository customerRepository(JdbcTemplate jdbcTemplate) {
-        return new CustomerRepository(jdbcTemplate);
+    public CustomerRepository customerRepository(JdbcClient jdbcClient) {
+        return new CustomerRepository(jdbcClient);
     }
 
     @Bean
