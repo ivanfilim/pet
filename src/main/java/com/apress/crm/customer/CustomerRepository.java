@@ -30,11 +30,11 @@ public class CustomerRepository implements Repository<Customer, UUID> {
         UUID id = entity.id() != null ? entity.id() : UUID.randomUUID();
         Customer toSave = new Customer(id, entity.name(), entity.email(), entity.phone());
         log.debug("Saving customer: {}", entity.name());
-        int updated = jdbcClient.sql("UPDATE customer SET name = ?, email = ?, phone = ? WHERE id = ?")
+        int updated = jdbcClient.sql("UPDATE CUSTOMER SET name = ?, email = ?, phone = ? WHERE id = ?")
                 .params(toSave.name(), toSave.email(), toSave.phone(), toSave.id())
                 .update();
         if (updated == 0) {
-            jdbcClient.sql("INSERT INTO customer (id, name, email, phone) VALUES (?, ?, ?, ?)")
+            jdbcClient.sql("INSERT INTO CUSTOMER (id, name, email, phone) VALUES (?, ?, ?, ?)")
                     .params(toSave.id(), toSave.name(), toSave.email(), toSave.phone())
                     .update();
         }
@@ -44,7 +44,7 @@ public class CustomerRepository implements Repository<Customer, UUID> {
     @Override
     public Customer findById(UUID id) {
         // Using the fluent API with automatic Record mapping
-        return jdbcClient.sql("SELECT * FROM customer WHERE id = :id")
+        return jdbcClient.sql("SELECT * FROM CUSTOMER WHERE id = :id")
                 .param("id", id)
                 .query(Customer.class) // Auto-maps to Record
                 .optional()
@@ -54,14 +54,14 @@ public class CustomerRepository implements Repository<Customer, UUID> {
     @Override
     public Iterable<Customer> findAll() {
         // Demonstrating usage of the custom RowMapper
-        return jdbcClient.sql("SELECT * FROM customer")
+        return jdbcClient.sql("SELECT * FROM CUSTOMER")
                 .query(rowMapper)
                 .list();
     }
 
     @Override
     public void deleteById(UUID id) {
-        jdbcClient.sql("DELETE FROM customer WHERE id = :id")
+        jdbcClient.sql("DELETE FROM CUSTOMER WHERE id = :id")
                 .param("id", id)
                 .update();
     }
