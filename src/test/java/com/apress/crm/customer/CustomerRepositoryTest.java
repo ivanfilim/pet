@@ -1,69 +1,73 @@
 package com.apress.crm.customer;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Answers;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:customer_repo_test")
+@Transactional
 public class CustomerRepositoryTest {
 
-    @Mock
-    private JdbcClient jdbcClient;
+    @Autowired
+    private ICustomerRepository repository;
 
-    @Mock
-    private JdbcClient.StatementSpec statementSpec;
+    @Test
+    void shouldSaveAndFindCustomer() {
+        Customer customer = new Customer(null, "John Doe", "john.doe@example.com", "111-222");
+        Customer saved = repository.save(customer);
 
-    @Mock(answer = Answers.RETURNS_SELF)
-    private JdbcClient.MappedQuerySpec<Customer> mappedQuerySpec;
+        assertThat(saved.id()).isNotNull();
 
-    private CustomerRepository customerRepository;
-
-    @BeforeEach
-    void setUp() {
-        customerRepository = new CustomerRepository(jdbcClient);
+        Optional<Customer> found = repository.findById(saved.id());
+        assertThat(found).isPresent();
+        assertThat(found.get().name()).isEqualTo("John Doe");
     }
 
     @Test
-    void findAllShouldReturnListOfCustomers() {
-        Customer customer = new Customer("John Doe", "john@example.com", "1234567890");
-        given(jdbcClient.sql(anyString())).willReturn(statementSpec);
-        given(statementSpec.query(any(RowMapper.class))).willReturn(mappedQuerySpec);
-        given(mappedQuerySpec.list()).willReturn(List.of(customer));
+    void shouldFindAllCustomers() {
+        repository.save(new Customer(null, "User 1", "user1@example.com", "111"));
+        repository.save(new Customer(null, "User 2", "user2@example.com", "222"));
 
-        Iterable<Customer> customers = customerRepository.findAll();
-
-        assertThat(customers).hasSize(1);
-        verify(jdbcClient).sql("SELECT * FROM CUSTOMER");
+        Iterable<Customer> all = repository.findAll();
+        assertThat(all).hasSizeGreaterThanOrEqualTo(2);
     }
 
     @Test
-    void findByIdShouldReturnCustomer() {
-        UUID id = UUID.randomUUID();
-        Customer customer = new Customer(id, "John Doe", "john@example.com", "88005553535");
+    void shouldDeleteCustomer() {
+        Customer saved = repository.save(
+                new Customer(null, "To Delete", "deelte@example.com", "000")
+        );
+        UUID id = saved.id();
 
-        given(jdbcClient.sql(anyString())).willReturn(statementSpec);
-        given(statementSpec.param("id", id)).willReturn(statementSpec);
-        given(statementSpec.query(Customer.class)).willReturn(mappedQuerySpec);
-        given(mappedQuerySpec.optional()).willReturn(Optional.of(customer));
+        repository.deleteById(id);
 
-        Customer result = customerRepository.findById(id);
+        assertThat(repository.findById(id)).isEmpty();
+    }
 
-        assertThat(result).isNotNull();
-        assertThat(result).isEqualTo(customer);
+    @Test
+    void shouldFindByName() {
+        repository.save(
+                new Customer(null, "Felipe", "felipe@example.com", "123")
+        );
+        List<Customer> result = repository.findByName("Felipe");
+        assertThat(result).isNotEmpty();
+        assertThat(result.getFirst().name()).isEqualTo("Felipe");
+    }
+
+    @Test
+    void shouldFindByEmailEndingWith() {
+        repository.save(
+                new Customer(null, "Josh", "josh@spring.io", "123")
+        );
+        List<Customer> result = repository.findByEmailEndingWith("spring.io");
+        assertThat(result).isNotEmpty();
+        assertThat(result.getFirst().name()).isEqualTo("Josh");
     }
 }

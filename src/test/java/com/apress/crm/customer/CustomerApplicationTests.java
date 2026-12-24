@@ -29,7 +29,7 @@ public class CustomerApplicationTests {
                 .value(customers -> assertThat(customers).hasSize(3));
 
         // 2. Create a new customer via API
-        Customer newCustomer = new Customer("API User", "api@test.com", "555-9999");
+        Customer newCustomer = new Customer(null, "API User", "api@test.com", "555-9999");
 
         client.post().uri("/api/v1/customers")
                 .contentType(MediaType.APPLICATION_JSON)
